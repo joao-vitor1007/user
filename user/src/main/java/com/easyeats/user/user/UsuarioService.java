@@ -26,16 +26,32 @@ public class UsuarioService {
         return usuarioRepository.save(user);
     }
 
-    public List<UsuarioDTO> listar() {
-        return usuarioRepository.findAll().stream().map(usuario -> {
-            UsuarioDTO dto = new UsuarioDTO();
-            dto.setUsername(usuario.getUsername());
-            return dto;
-        }).toList();
+    public List<UsuarioResponseDTO> listar() {
+        return usuarioRepository.findAll().stream()
+                .map(usuario -> new UsuarioResponseDTO(
+                        usuario.getId(),
+                        usuario.getUsername()
+                ))
+                .toList();
     }
 
     public Optional<Usuario> listarPorNome(String username) {
         return usuarioRepository.findByUsername(username);
+    }
+
+    public void deletar(Long id, String usernameLogado) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado"
+                ));
+        if (!usuario.getUsername().equals(usernameLogado)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você só pode excluir a sua própria conta"
+            );
+        }
+        usuarioRepository.delete(usuario);
     }
 
     public Usuario login(String username, String password) {

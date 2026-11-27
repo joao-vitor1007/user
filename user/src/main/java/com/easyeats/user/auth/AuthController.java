@@ -2,7 +2,11 @@ package com.easyeats.user.auth;
 
 import com.easyeats.user.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -37,5 +41,12 @@ public class AuthController {
                 (UserDetails) authentication.getPrincipal();
 
         return jwtUtil.generateToken(userDetails);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<String> handleAuthenticationException() {
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body("Usuário ou senha incorretos");
     }
 }
